@@ -7,8 +7,8 @@ make_service() {   # name, description, ExecStart, After, extra line
   sudo tee /etc/systemd/system/$1.service > /dev/null <<SVC
 [Unit]
 Description=$2
-After=$4
-Wants=$4
+${4:+After=$4}
+${4:+Wants=$4}
 
 [Service]
 User=pi
@@ -23,8 +23,8 @@ WantedBy=multi-user.target
 SVC
 }
 
-make_service led      "LED worker"         "/usr/bin/python3 -u /home/pi/led.py"      "multi-user.target" ""
-make_service cleaner  "Clip cleaner"       "/usr/bin/python3 -u /home/pi/cleaner.py"  "multi-user.target" ""
+make_service led      "LED worker"         "/usr/bin/python3 -u /home/pi/led.py"      "" ""
+make_service cleaner  "Clip cleaner"       "/usr/bin/python3 -u /home/pi/cleaner.py"  "" ""
 make_service record   "Camera recorder"    "/usr/bin/python3 -u /home/pi/record.py"   "cleaner.service led.service" "ExecStartPre=/bin/sleep 3"
 make_service merge    "Clip merger"        "/usr/bin/python3 -u /home/pi/merge.py"    "led.service" ""
 make_service buttons  "Button listener"    "/usr/bin/python3 -u /home/pi/buttons.py"  "led.service" ""
